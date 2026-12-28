@@ -14,7 +14,7 @@ function fallback(){
  banner.querySelector('.install-detail').textContent=ios?'Tocca Condividi, poi Aggiungi alla schermata Home.':'Apri il menu del browser ⋮ e scegli Installa app oppure Aggiungi a schermata Home.';
  banner.querySelector('.install-now').hidden=true;
 }
-window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredPrompt=event;if(banner)banner.querySelector('.install-now').hidden=false;show()});
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredPrompt=event;if(banner)banner.querySelector('.install-now').hidden=false;if(!sessionRead())show(true)});
 window.addEventListener('appinstalled',()=>{installedThisSession=true;deferredPrompt=null;write('fab-hub:installed','1');close()});
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');

@@ -105,9 +105,6 @@ h3 { font-size: .96rem; font-weight: 680; line-height: 1.26 }
 .loginform h1 {margin-bottom:14px;font-size:1.45rem}
 .loginform form {display:grid;gap:11px;margin-top:12px}
 .loginform .btn {min-height:46px}
-.googlebtn {width:100%}.google-g {width:18px;height:18px;flex-shrink:0}
-.divider {display:flex;align-items:center;gap:9px;color:var(--muted);font-size:.78rem;margin-top:13px}
-.divider::before,.divider::after {content:"";height:1px;background:var(--line);flex:1}
 .error {background:#fff1f2;border:1px solid #f1c9d0;border-radius:9px;color:#9e2f40;padding:10px;font-size:.83rem;margin-bottom:12px}
 .toast {position:fixed;bottom:max(15px,env(safe-area-inset-bottom));left:50%;transform:translate(-50%,90px);opacity:0;pointer-events:none;background:#123d8a;color:#fff;border-radius:12px;max-width:calc(100% - 24px);width:max-content;padding:11px 15px;font-size:.84rem;font-weight:650;transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.2,1);z-index:90;box-shadow:0 5px 22px #122d6740}
 .toast.visible {opacity:1;transform:translate(-50%,0)}.toast.errorToast {background:#9e2f40}

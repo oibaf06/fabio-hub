@@ -1,4 +1,4 @@
-# Fabio Hub
+# Fab Hub
 
 Hub personale, con primo modulo **La Cambusa**: gestione di frigo, dispensa, freezer, quantità, scadenze, scorte basse e lista della spesa.
 

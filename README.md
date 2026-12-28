@@ -36,7 +36,7 @@ La migrazione in `supabase/migrations` è già stata applicata al progetto **pro
 
 ## Installazione su telefono
 
-Fab Hub include un web app manifest, icone 192×192 e 512×512 e display standalone. In un browser compatibile usa il menu per aggiungerlo alla schermata Home o installarlo come app. Connessione necessaria per sincronizzare Supabase.
+Fab Hub include un web app manifest, icone 192×192 e 512×512 e display standalone. All’ingresso compare una proposta di installazione, con conferma nativa quando supportata; negli altri browser mostra le istruzioni. Puoi riaprirla dal menu laterale. Connessione necessaria per sincronizzare Supabase.
 
 ## Deployment
 

@@ -11,7 +11,7 @@ npm run build
 npm run preview
 ```
 
-Il frontend è un'app Vite statica; build in `dist/`. Il progetto usa la chiave pubblicabile Supabase: nessuna chiave di servizio nel codice.
+Il frontend è un'app Vite statica; sorgenti in `src/`, build in `dist/`. L'HTML e la cartella `pages-assets/` nella radice sono generati: non modificarli a mano. Il progetto usa la chiave pubblicabile Supabase: nessuna chiave di servizio nel codice.
 
 ## Accesso
 
@@ -36,4 +36,8 @@ La migrazione in `supabase/migrations` è già stata applicata al progetto **pro
 
 ## Deployment
 
-Deploy della cartella `dist/` su un host statico HTTPS, oppure Vercel con preset Vite, install command `npm ci`, build command `npm run build`, output `dist`. Per GitHub Pages verificare disponibilità per repository privati e configurare il redirect di Supabase.
+Deploy della cartella `dist/` su un host statico HTTPS, oppure Vercel con preset Vite, install command `npm ci`, build command `npm run build`, output `dist`. 
+
+### GitHub Pages
+
+Il sito è pubblicato dalla branch `main`, cartella `/ (root)`, all'indirizzo <https://oibaf06.github.io/fabio-hub/>. Dopo aver modificato i sorgenti, esegui `npm run build:pages` e committa anche gli asset generati nella radice; GitHub Pages pubblicherà automaticamente la nuova build al push. Non pubblicare direttamente il sorgente Vite. Per Google OAuth, aggiungi anche l'URL GitHub Pages ai Redirect URLs di Supabase, senza rimuovere quelli esistenti.

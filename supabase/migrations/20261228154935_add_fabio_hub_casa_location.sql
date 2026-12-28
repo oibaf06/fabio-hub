@@ -1,0 +1,1 @@
+alter table public.fabio_hub_inventory drop constraint fabio_hub_inventory_location_check, add constraint fabio_hub_inventory_location_check check(location in ('frigo','dispensa','freezer','casa'));\n

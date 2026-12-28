@@ -5,5 +5,5 @@ const dist = new URL('dist/', root);
 await rm(new URL('pages-assets/', root), { recursive: true, force: true });
 await cp(new URL('pages-assets/', dist), new URL('pages-assets/', root), { recursive: true });
 await cp(new URL('index.html', dist), new URL('index.html', root));
-await cp(new URL('favicon.svg', dist), new URL('favicon.svg', root));
+for (const name of ['favicon.svg','favicon.png','icon-192.png','icon-512.png','logo.png','manifest.webmanifest']) await cp(new URL(name, dist), new URL(name, root));
 await writeFile(new URL('.nojekyll', root), '');

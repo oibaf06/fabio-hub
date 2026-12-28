@@ -1,6 +1,6 @@
 # Fab Hub
 
-Hub personale, con primo modulo **La Cambusa**: gestione di frigo, dispensa, freezer, quantità, scadenze, scorte basse e lista della spesa.
+Hub personale, con primo modulo **La Cambusa**: gestione di frigo, dispensa, freezer, ripostiglio, quantità, scadenze, scorte basse e lista della spesa.
 
 ## Avvio
 
@@ -26,9 +26,17 @@ on conflict do nothing;
 
 La tabella dei membri può anche essere aggiornata dalla dashboard, inserendo l'UUID dell'utente. Solo i membri autorizzati possono accedere all'inventario; RLS protegge dati e scritture. Le tabelle dell'album esistente non vengono modificate.
 
+## Gattini
+
+Appuntamenti, storico dei cambi della lettiera e ordini con prodotti, quantità e spesa. Le informazioni sono salvate in Supabase e condivise soltanto con gli utenti autorizzati di Fab Hub.
+
 ## Database
 
 La migrazione in `supabase/migrations` è già stata applicata al progetto **progetti**. I dati della Cambusa sono salvati nel database e non sono riportati nel repository. La UI non offre registrazione pubblica.
+
+## Installazione su telefono
+
+Fab Hub include un web app manifest, icone 192×192 e 512×512 e display standalone. In un browser compatibile usa il menu per aggiungerlo alla schermata Home o installarlo come app. Connessione necessaria per sincronizzare Supabase.
 
 ## Deployment
 

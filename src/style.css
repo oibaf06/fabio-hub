@@ -149,3 +149,51 @@ textarea {resize:vertical;min-height:65px;line-height:1.4}
 }
 @media(max-width:350px) { .main{padding-left:7px;padding-right:7px}.panel{padding:7px}.tab{font-size:.72rem}.qtybuttons button{width:30px;min-width:30px}.qty-value{max-width:52px}.filters{grid-template-columns:minmax(0,1fr) 90px}.action{width:33px;min-width:33px} }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after {animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important} }
+
+/* Gattini + Ripostiglio */
+.cambusa-tabs {grid-template-columns:repeat(5,minmax(0,1fr))}
+.hub-modules{display:grid;gap:8px}
+.cat-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cat-tabs .tab{font-size:.86rem}
+.cat-profiles{display:flex;gap:8px;margin:0 0 10px}
+.cat-profile{display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:7px;flex:1;background:#fff;border:1px solid var(--line);border-radius:11px;padding:8px 10px;color:var(--navy);font-weight:750}
+.cat-profile small{color:var(--muted);font-size:.74rem;font-weight:500;line-height:1.15}
+.cat-avatar{grid-row:1/3;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;font-size:1.35rem}
+.cat-avatar.uva{background:#ffefd6}.cat-avatar.polpetta{background:#e8eefc}
+.cat-panel{margin-bottom:10px}
+.cat-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;min-height:36px}
+.cat-section-head h2{font-size:1rem}
+.cat-section-head .btn{min-height:36px;font-size:.79rem;padding:6px 8px;box-shadow:none;background:#edf4ff;color:var(--blue-dark)}
+.cat-section-head .btn .icon-svg{width:15px;height:15px}
+.cat-quick{display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0;padding:7px 0}
+.cat-quick strong{display:block;color:var(--navy);font-size:1.38rem;letter-spacing:-.04em;font-weight:820}
+.cat-quick small{display:block;color:var(--muted);font-size:.79rem}
+.cat-food{text-align:right}
+.cat-quick .btn{font-size:.8rem;min-height:38px;white-space:normal;display:inline-flex}
+.cat-quick .btn .icon-svg{width:16px}
+.cat-empty{color:var(--muted);font-size:.86rem;padding:9px 0}
+.cat-row{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #e8edf5;min-width:0}
+.cat-main{min-width:0;flex:1;overflow-wrap:anywhere}
+.cat-main .itemnote{display:block}
+.cat-row-actions{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.cat-row-actions .actions{gap:4px}
+.cat-order{border:1px solid var(--line);border-radius:11px;padding:10px;margin-bottom:8px;background:#fcfdff}
+.cat-order:last-child{margin-bottom:0}
+.cat-order-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.order-total{font-weight:820;font-size:1.1rem;color:var(--blue-dark)}
+.order-lines{margin:8px 0 0}
+.order-line{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #e8edf5;padding:6px 0;font-size:.84rem}
+.order-line span:first-child{min-width:0;overflow-wrap:anywhere}
+.order-line strong{font-weight:670;display:block}
+.order-line small{display:block;color:var(--muted);font-size:.75rem;margin-top:1px}
+.line-price{white-space:nowrap;font-weight:680;flex-shrink:0;font-variant-numeric:tabular-nums}
+.order-note{margin:6px 0}
+.cat-order-input{padding:10px;margin-bottom:8px;border:1px solid var(--line);border-radius:10px;background:#f7faff;display:grid;gap:7px}
+.order-input-head{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--muted);font-weight:650}
+.order-input-head .action{height:30px;width:30px;min-width:30px}
+.cat-refresh{border-color:transparent;background:transparent}
+@media(max-width:760px){.cambusa-tabs .tab{font-size:.68rem;gap:3px;padding:6px 0;letter-spacing:-.025em}.cambusa-tabs .tab-icon{gap:2px}.cambusa-tabs .tab-count{min-width:14px;padding:1px 3px}.cat-tabs .tab{font-size:.72rem;gap:4px;min-height:48px}.cat-tabs .tab .icon-svg{width:17px;height:17px}.cat-row{align-items:flex-start}.cat-row-actions .action{width:33px;min-width:33px;height:35px}.cat-quick strong{font-size:1.2rem}.cat-quick .btn{padding:6px 8px}.cat-profile{padding:7px}.cat-section-head{margin-bottom:5px}}
+@media(max-width:350px){.cambusa-tabs .tab{font-size:.61rem}.cat-tabs .tab{font-size:.65rem}.cat-row-actions .action{width:29px;min-width:29px}}
+.brand-logo{width:39px;height:39px;object-fit:contain;display:block;flex-shrink:0}
+.topbar .brand-logo{width:39px;height:39px}
+.loginform>.brand .brand-logo{width:45px;height:45px}

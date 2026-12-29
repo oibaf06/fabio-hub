@@ -29,20 +29,28 @@ const phases=[
  'Allarga delicatamente la pasta, fai i buchini con i polpastrelli e distribuisci la salamoia sulle due teglie. Segui i consigli per ogni teglia.',
  'Inforna a 220 °C ventilato. Controlla che il fondo sia dorato prima di sfornare.|25–30 min']]
 ];
-function procedure(tips,row){
+const unsetTime=1440;
+function clock(minutes){
+ return [Math.floor(minutes/60)%24,minutes%60].map(n=>String(n).padStart(2,'0')).join(':');
+}
+function procedure(tips,row,data){
  return phases.map(([title,steps],p)=>{
+  const begin=data['start_'+p]??unsetTime;
+  const input='<label class="start-time">Ora di inizio · '+(p?'mattina':'sera')+'<input type="time" data-key="start_'+p+'" value="'+(begin===unsetTime?'':clock(begin))+'"></label>';
   let elapsed=0;
   const rows=steps.map((step,i)=>{
    const [label,duration]=step.split('|');
    const hours=Math.floor(elapsed/60), minutes=elapsed%60;
    const time=[hours && hours+' h',minutes && minutes+' min'].filter(Boolean).join(' ') || '0 min';
-   const start='<small>⏱ +'+time+'</small><br>';
+   const total=begin+elapsed;
+   const at=begin===unsetTime?'':clock(total)+(total>=1440?' (giorno dopo)':'')+' · ';
+   const start='<small>⏱ '+at+'+'+time+'</small><br>';
    if(duration?.endsWith('di riposo')) elapsed+=parseInt(duration,10);
    if(duration==='1 ora e 30 min') elapsed+=90;
    return row(['step_'+p+'_'+i,start+label,duration])+(p===1&&i===2?'<aside>'+tips+'</aside>':'');
   }).join('');
   const note=p?'Si riparte da zero quando togli le teglie dal frigo.':'Tempo stimato a inizio passaggio. Conta solo i riposi, escluso il tempo di lavorazione.';
-  return '<article><h2>'+title+'</h2><p>'+note+'</p>'+rows+'</article>';
+  return '<article><h2>'+title+'</h2>'+input+'<p>'+note+'</p>'+rows+'</article>';
  }).join('');
 }
 export function focaccia(root,db){
@@ -70,7 +78,7 @@ export function focaccia(root,db){
   page===1?`<article><h2>Spesa condivisa</h2><progress max="${items.length}" value="${count}"></progress>${count===items.length?'Tutto pronto! ♡':'Da prendere · '+(items.length-count)}
   <h3>Impasto e salamoia</h3>${base.map(row).join('')}<p>Acqua di casa · 560 g + 3 cucchiai per il sale e 60 g per la salamoia.</p>
   <h3>Per i gusti scelti</h3>${items.slice(base.length).map(row).join('')}</article>`:
-  procedure(tips,row)}`;
+  procedure(tips,row,data)}`;
  }
  async function load(){
   if(busy||!root.isConnected)return;
@@ -87,7 +95,9 @@ export function focaccia(root,db){
   if(e.target.dataset.page!==undefined&&!busy){page=Number(e.target.dataset.page);draw()}
  };
  root.onchange=async e=>{
-  const el=e.target,item=el.dataset.key,value=el.type==='checkbox'?Number(el.checked):Number(el.value);
+  const el=e.target,item=el.dataset.key,value=el.type==='time'
+   ? (el.value ? el.valueAsNumber/60000 : unsetTime)
+   : el.type==='checkbox'?Number(el.checked):Number(el.value);
   if(busy){draw();return}
   busy=true;
   root.querySelectorAll('input,select,button').forEach(x=>x.disabled=true);

@@ -1,3 +1,4 @@
+import {recipe} from './recipe.js';
 import './focaccia.css';
 
 const flavors = [
@@ -70,10 +71,7 @@ function procedure(tips,row,data){
 }
 export function focaccia(root,db){
  const table='fabio_hub_focaccia';
- let data={},page=null,busy=false;
- const status=()=>root.querySelector('[role=status]');
- const row=([key,label,qty])=>'<label class="fr"><input type="checkbox" data-key="'+key+'" '+(data[key]?'checked':'')+'><span>'+label+'</span>'+(qty?'<b>'+qty+'</b>':'')+'</label>';
- function draw(){
+ recipe(root,db,table,(root,data,page,row)=>{
   const choices=[0,1,2,3].map(i=>data['flavor_'+i]??(i<2?5:6));
   const items=[...base,...extras(choices)];
   const count=items.filter(([k])=>data[k]).length;
@@ -94,51 +92,5 @@ export function focaccia(root,db){
   <h3>Impasto e salamoia</h3>${base.map(row).join('')}<p>Acqua di casa · 560 g + 3 cucchiai per il sale e 60 g per la salamoia.</p>
   <h3>Per i gusti scelti</h3>${items.slice(base.length).map(row).join('')}</article>`:
   procedure(tips,row,data)}`;
- }
- async function load(){
-  if(busy||!root.isConnected)return;
-  busy=true;
-  try{
-   const {data:rows,error}=await db.from(table).select('item,value');
-   if(error)throw error;
-   data=Object.fromEntries(rows.map(r=>[r.item,r.value]));
-   page??=data.page??0;
-   draw();
-  }catch{root.innerHTML='<p>Lista non disponibile. <button data-retry>Riprova</button></p>'}
-  finally{busy=false}
- }
- root.onclick=e=>{
-  if(e.target.hasAttribute('data-retry'))load();
-  if(e.target.dataset.page!==undefined&&!busy) save('page',Number(e.target.dataset.page));
- };
- root.onchange=async e=>{
-  const el=e.target,item=el.dataset.key,value=el.type==='time'
-   ? (el.value ? el.valueAsNumber/60000 : unsetTime)
-   : el.type==='checkbox'?Number(el.checked):Number(el.value);
-  if(el.type==='number' && (el.value==='' || !Number.isInteger(value) || value<Number(el.min) || value>1440)){
-   draw();
-   status().textContent='Inserisci un numero intero da '+el.min+' a 1440 minuti.';
-   return;
-  }
-  return save(item,value);
- };
- async function save(item,value){
-  if(busy){draw();return}
-  busy=true;
-  root.querySelectorAll('input,select,button').forEach(x=>x.disabled=true);
-  status().textContent='Salvataggio…';
-  try{
-   const {error}=await db.from(table).upsert({item,value}).select('item').single();
-   if(error)throw error;
-   data[item]=value;
-   if(item==='page') page=value;
-   draw();
-   status().textContent='Salvato su Supabase ✓';
-   root.querySelector('[data-key="'+item+'"]')?.focus({preventScroll:true});
-  }catch{draw();status().textContent='Modifica non salvata. Riprova.'}
-  finally{busy=false}
- };
- root.textContent='Carico la ricetta…';load();
- const focus=()=>root.isConnected?load():window.removeEventListener('focus',focus);
- window.addEventListener('focus',focus);
+ });
 }

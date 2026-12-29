@@ -1,0 +1,10 @@
+#foc.pasticcio header{background:radial-gradient(circle at 95% 0%,#ffedbc,transparent 52%),linear-gradient(125deg,#eef2dc,#d6e4b7)}
+#foc.pasticcio :is(h1,h2,h3,small,b){color:#425a30}
+#foc.pasticcio button[aria-pressed=true]{background:#425a30}
+#foc.pasticcio :is(aside,.minutes,.start-time){background:#f0f3e5;padding:12px;border-radius:12px}
+#foc.pasticcio table{width:100%;border-collapse:collapse;font-size:clamp(13px,3vw,16px);margin-bottom:18px}
+#foc.pasticcio :is(td,th){padding:10px 3px;text-align:right;border-bottom:1px solid #e6decb}
+#foc.pasticcio :is(td,th):first-child{text-align:left;width:46%}
+#foc.pasticcio td:last-child{font-weight:bold;color:#425a30}
+#foc.pasticcio .fr{align-items:flex-start}
+#foc.pasticcio .fr span{min-width:0}

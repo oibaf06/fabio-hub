@@ -5,13 +5,15 @@ const flavors = [
  ['🧀 Rossa e scamorza','2–3 €',{rossa:1,scamorza:75,pepe:0},'Inforna con la cipolla a velo. Aggiungi scamorza e pepe negli ultimi 8–10 minuti.'],
  ['🫒 Pomodorini secchi e olive','1,50–2,50 €',{secchi:40,olive:40,origano:0},'Premi le olive nella pasta con l’origano. Unisci i pomodorini sgocciolati a pezzetti negli ultimi 5 minuti.'],
  ['🥔 Patate e rosmarino','0,50–1 €',{patate:1,rosmarino:0,grosso:0,pepe:0},'Taglia le patate a lamelle di 1 mm. Condisci e disponi in un solo strato prima della cottura.'],
- ['🍅 Pomodorini e origano','1–2 €',{freschi:125,aglio:0.5,origano:0,basilico:0},'Affonda i pomodorini tagliati a metà, profuma con aglio e origano. Basilico fresco all’uscita.']
+ ['🍅 Pomodorini e origano','1–2 €',{freschi:125,aglio:0.5,origano:0,basilico:0},'Affonda i pomodorini tagliati a metà, profuma con aglio e origano. Basilico fresco all’uscita.'],
+ ['🌿 Rosmarino e sale grosso','0,30–0,60 €',{rosmarino:0,grosso:0},'Passa gli aghi di rosmarino in poco olio, distribuiscili sulla salamoia e premi leggermente. Aggiungi poco sale grosso prima di infornare.'],
+ ['🫒 Cipolla e olive taggiasche','2–3 €',{bianca:0.5,taggiasche:40},'Affetta finemente la cipolla, condiscila con poco olio e distribuiscila sulla pasta. Premi le olive sgocciolate nei buchini. Evita altro sale.']
 ];
-const names={bianca:'Cipolle bianche',rossa:'Cipolle rosse',rosmarino:'Rosmarino',grosso:'Sale grosso',pepe:'Pepe',scamorza:'Scamorza affumicata',secchi:'Pomodorini secchi sott’olio, sgocciolati',olive:'Olive nere denocciolate',origano:'Origano',patate:'Patate medie',aglio:'Aglio',freschi:'Pomodorini ciliegino',basilico:'Basilico facoltativo'};
+const names={taggiasche:'Olive taggiasche denocciolate, sgocciolate',bianca:'Cipolle bianche',rossa:'Cipolle rosse',rosmarino:'Rosmarino',grosso:'Sale grosso',pepe:'Pepe',scamorza:'Scamorza affumicata',secchi:'Pomodorini secchi sott’olio, sgocciolati',olive:'Olive nere denocciolate',origano:'Origano',patate:'Patate medie',aglio:'Aglio',freschi:'Pomodorini ciliegino',basilico:'Basilico facoltativo'};
 function extras(choices){
  const sums={};
  for(const n of choices)for(const [k,v] of Object.entries(flavors[n][2])) sums[k]=(sums[k]||0)+v;
- return Object.entries(sums).map(([k,v])=>[k+'_'+v*2,names[k],!v?'q.b.':k==='aglio'?v.toLocaleString('it')+' sp.':v>=40?v+' g':v]);
+ return Object.entries(sums).map(([k,v])=>[k+'_'+v*2,names[k],!v?'q.b.':k==='aglio'?v.toLocaleString('it')+' sp.':v>=40?v+' g':v.toLocaleString('it')]);
 }
 const base=[['farina','Farina tipo 0','800 g'],['lievito','Lievito di birra','6 g fresco o 2 g secco'],['sale','Sale fino','24 g + q.b.'],['olio','Olio extravergine','140 g + teglie'],['mais','Farina da polenta','q.b.']];
 const phases=[
@@ -24,7 +26,7 @@ const phases=[
  ['☀️ La mattina dopo',[
  'Togli entrambe le teglie dal frigo e lasciale lievitare coperte a temperatura ambiente.|1 ora e 30 min',
  'Preriscalda il forno ventilato a 220 °C. Emulsiona 100 g di olio con 60 g d’acqua e un pizzico di sale.',
- 'Allarga delicatamente la pasta, fai i buchini con i polpastrelli e distribuisci la salamoia sulle due teglie. Segui i consigli per ogni metà.',
+ 'Allarga delicatamente la pasta, fai i buchini con i polpastrelli e distribuisci la salamoia sulle due teglie. Segui i consigli per ogni teglia.',
  'Inforna a 220 °C ventilato. Controlla che il fondo sia dorato prima di sfornare.|25–30 min']]
 ];
 function procedure(tips,row){
@@ -49,16 +51,21 @@ export function focaccia(root,db){
  const status=()=>root.querySelector('[role=status]');
  const row=([key,label,qty])=>'<label class="fr"><input type="checkbox" data-key="'+key+'" '+(data[key]?'checked':'')+'><span>'+label+'</span>'+(qty?'<b>'+qty+'</b>':'')+'</label>';
  function draw(){
-  const choices=[0,1,2,3].map(i=>data['half_'+i]??i);
+  const choices=[0,1,2,3].map(i=>data['flavor_'+i]??(i<2?5:6));
   const items=[...base,...extras(choices)];
   const count=items.filter(([k])=>data[k]).length;
-  const tips=choices.map((n,i)=>'<p><strong>'+['1A','1B','2A','2B'][i]+' · '+flavors[n][0]+'</strong><br>'+flavors[n][3]+'</p>').join('');
+  const tips=choices.map((n,i)=>{
+   const whole=n===choices[i^1];
+   if(whole && i%2) return '';
+   const tray=whole?1+i/2:['1A','1B','2A','2B'][i];
+   return '<p><strong>Teglia '+tray+' · '+flavors[n][0]+'</strong><br>'+flavors[n][3]+'</p>';
+  }).join('');
   root.innerHTML=`<header><small>RICETTARIO DI CASA　♡　02 TEGLIE</small><h1>La focaccia</h1>Ciao Principessina! 👑 Sono ChatGPT, il tuo assistente di cucina. Tu scegli i gusti, io preparo la lista. A Fabio lasciamo le teglie da lavare!</header>
   <nav>${['Gusti','Spesa '+count+'/'+items.length,'Procedimento'].map((t,i)=>'<button data-page="'+i+'" aria-pressed="'+(page===i)+'">'+t+'</button>').join('')}</nav>
   <div role="status"></div>
   ${page===0?`<article><h2>Due teglie, quattro metà</h2>Scegli lo stesso gusto due volte per una teglia intera.
-  ${choices.map((n,i)=>'<label class="pick">'+['1A','1B','2A','2B'][i]+'<select data-key="half_'+i+'">'+flavors.map(([name],j)=>'<option value="'+j+'" '+(j===n?'selected':'')+'>'+name+'</option>').join('')+'</select></label>').join('')}</article>
-  <h2>Cinque idee economiche</h2>Stime per una teglia intera, impasto escluso.
+  ${choices.map((n,i)=>'<label class="pick">'+['1A','1B','2A','2B'][i]+'<select data-key="flavor_'+i+'">'+flavors.map(([name],j)=>'<option value="'+j+'" '+(j===n?'selected':'')+'>'+name+'</option>').join('')+'</select></label>').join('')}</article>
+  <h2>Sette idee economiche</h2>Stime per una teglia intera, impasto escluso.
   ${flavors.map(([name,cost,_,tip],i)=>'<article><small>'+cost+'</small><h3>'+name+'</h3>'+extras([i,i]).map(([,s,q])=>s+' '+q).join(' · ')+'<p>'+tip+'</p></article>').join('')}`:
   page===1?`<article><h2>Spesa condivisa</h2><progress max="${items.length}" value="${count}"></progress>${count===items.length?'Tutto pronto! ♡':'Da prendere · '+(items.length-count)}
   <h3>Impasto e salamoia</h3>${base.map(row).join('')}<p>Acqua di casa · 560 g + 3 cucchiai per il sale e 60 g per la salamoia.</p>

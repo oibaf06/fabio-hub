@@ -1,0 +1,3 @@
+alter table public.fabio_hub_focaccia
+ drop constraint fabio_hub_focaccia_value_check,
+ add constraint fabio_hub_focaccia_value_check check (value between 0 and 4 or (item ~ '^flavor_[0-3]$' and value in (5,6)));

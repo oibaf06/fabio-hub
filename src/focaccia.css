@@ -24,3 +24,7 @@
 #foc .minutes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;background:#fff5e6;border-radius:14px;padding:10px;margin-bottom:12px}
 #foc .minutes label{display:grid;gap:4px;padding:0;border:0;font-size:.84rem;font-weight:650;color:#854121}
 #foc .minutes input{width:100%;min-width:0;box-sizing:border-box;height:42px;border:1px solid #dbbda7;border-radius:9px;padding:6px 10px;background:white;color:#513125;font-size:16px}
+#foc .minutes{grid-template-columns:1fr}
+#foc .minutes label{grid-template-columns:1fr minmax(75px,32%);align-items:center}
+#foc .minutes label:has(select){grid-template-columns:1fr}
+#foc .minutes select{width:100%;min-width:0;box-sizing:border-box;font-size:16px}

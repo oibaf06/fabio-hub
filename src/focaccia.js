@@ -34,11 +34,15 @@ function clock(minutes){
  return [Math.floor(minutes/60)%24,minutes%60].map(n=>String(n).padStart(2,'0')).join(':');
 }
 function procedure(tips,row,data){
+ const custom=data.fridge_mode===1;
+ const fridgeMinutes=data.wait_0_6 || 480;
  let morning;
  return phases.map(([title,steps],p)=>{
   const manual=data['start_'+p]??unsetTime;
-  const begin=manual===unsetTime && p ? morning??unsetTime : manual;
-  const input='<label class="start-time">Ora di inizio · '+(p?'mattina':'sera')+'<input type="time" data-key="start_'+p+'" value="'+(manual===unsetTime?'':clock(manual))+'"></label>';
+  const begin=p && custom ? morning??unsetTime : manual;
+  const input=p && custom
+   ? '<p><strong>'+(morning===undefined?'Imposta l’ora di inizio della sera per calcolare il ritiro dal frigo.':'Fuori dal frigo alle '+clock(morning))+'</strong></p>'
+   : '<label class="start-time">Ora di inizio · '+(p?'mattina':'sera')+'<input type="time" data-key="start_'+p+'" value="'+(manual===unsetTime?'':clock(manual))+'"></label>';
   let elapsed=0;
   const rows=steps.map((step,i)=>{
    const [label,duration]=step.split('|');
@@ -50,15 +54,17 @@ function procedure(tips,row,data){
    const id=p+'_'+i;
    const fridge=id==='0_6', oven=id==='1_3';
    const work=data['work_'+id]??0;
-   const wait=data['wait_'+id]??(p?[90,0,0,25][i]:[15,15,15,40,40,40,0][i]);
-   const field=(key,name,value)=>'<label>'+name+' (min)<input type="number" inputmode="numeric" min="0" max="1440" step="1" data-key="'+key+'_'+id+'" value="'+value+'"></label>';
-   const fields='<div class="minutes">'+field('work','Lavorazione',work)+field('wait',fridge?'In frigo':oven?'Cottura':'Attesa',wait)+'</div>';
+   const wait=fridge?(custom?fridgeMinutes:0):p?[90,0,0,25][i]:[15,15,15,40,40,40][i];
+   const field=(key,name,value,min=0)=>'<label>'+name+' (min)<input type="number" inputmode="numeric" min="'+min+'" max="1440" step="1" data-key="'+key+'_'+id+'" value="'+value+'"></label>';
+   const mode=fridge?'<label>Lievitazione in frigo<select data-key="fridge_mode"><option value="0">Tutta la notte</option><option value="1" '+(custom?'selected':'')+'>Durata personalizzata</option></select></label>'+(custom?field('wait','Durata in frigo',fridgeMinutes,1):''):'';
+   const fields='<div class="minutes">'+field('work','Lavorazione',work)+mode+'</div>';
    elapsed+=work+wait;
    if(fridge && wait && begin!==unsetTime) morning=(begin+elapsed)%1440;
-   const end=oven?'<p><strong>Fine cottura stimata · '+(begin===unsetTime?'+'+elapsed+' min':clock(begin+elapsed)+(begin+elapsed>=1440?' (giorno dopo)':''))+'</strong></p>':'';
-   return row(['step_'+id,start+label,duration?'Ricetta: '+duration:''])+fields+end+(p===1&&i===2?'<aside>'+tips+'</aside>':'');
+   const finish=mins=>begin===unsetTime?'+'+mins+' min':clock(begin+mins)+(begin+mins>=1440?' (+'+Math.floor((begin+mins)/1440)+' g)':'');
+   const end=oven?'<p><strong>Fine cottura stimata · '+finish(elapsed)+' – '+finish(elapsed+5)+'</strong></p>':'';
+   return row(['step_'+id,start+label,fridge?'':duration])+fields+end+(p===1&&i===2?'<aside>'+tips+'</aside>':'');
   }).join('');
-  const note=p?'L’orario della mattina ha la precedenza sul calcolo del riposo in frigo.':'Ogni passaggio inizia dopo lavorazione e attesa. Lascia il frigo a 0 se imposti direttamente l’ora del mattino.';
+  const note=p?(custom?'Orario calcolato dalla durata in frigo.':'Inserisci l’ora in cui togli le teglie dal frigo.'):'Gli orari includono i minuti di lavorazione e i riposi fissi della ricetta.';
   return '<article><h2>'+title+'</h2>'+input+'<p>'+note+'</p>'+rows+'</article>';
  }).join('');
 }
@@ -107,9 +113,9 @@ export function focaccia(root,db){
   const el=e.target,item=el.dataset.key,value=el.type==='time'
    ? (el.value ? el.valueAsNumber/60000 : unsetTime)
    : el.type==='checkbox'?Number(el.checked):Number(el.value);
-  if(el.type==='number' && (el.value==='' || !Number.isInteger(value) || value<0 || value>1440)){
+  if(el.type==='number' && (el.value==='' || !Number.isInteger(value) || value<Number(el.min) || value>1440)){
    draw();
-   status().textContent='Inserisci un numero intero da 0 a 1440 minuti.';
+   status().textContent='Inserisci un numero intero da '+el.min+' a 1440 minuti.';
    return;
   }
   if(busy){draw();return}

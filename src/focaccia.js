@@ -27,6 +27,22 @@ const phases=[
  'Allarga delicatamente la pasta, fai i buchini con i polpastrelli e distribuisci la salamoia sulle due teglie. Segui i consigli per ogni metà.',
  'Inforna a 220 °C ventilato. Controlla che il fondo sia dorato prima di sfornare.|25–30 min']]
 ];
+function procedure(tips,row){
+ return phases.map(([title,steps],p)=>{
+  let elapsed=0;
+  const rows=steps.map((step,i)=>{
+   const [label,duration]=step.split('|');
+   const hours=Math.floor(elapsed/60), minutes=elapsed%60;
+   const time=[hours && hours+' h',minutes && minutes+' min'].filter(Boolean).join(' ') || '0 min';
+   const start='<small>⏱ +'+time+'</small><br>';
+   if(duration?.endsWith('di riposo')) elapsed+=parseInt(duration,10);
+   if(duration==='1 ora e 30 min') elapsed+=90;
+   return row(['step_'+p+'_'+i,start+label,duration])+(p===1&&i===2?'<aside>'+tips+'</aside>':'');
+  }).join('');
+  const note=p?'Si riparte da zero quando togli le teglie dal frigo.':'Tempo stimato a inizio passaggio. Conta solo i riposi, escluso il tempo di lavorazione.';
+  return '<article><h2>'+title+'</h2><p>'+note+'</p>'+rows+'</article>';
+ }).join('');
+}
 export function focaccia(root,db){
  const table='fabio_hub_focaccia';
  let data={},page=0,busy=false;
@@ -47,7 +63,7 @@ export function focaccia(root,db){
   page===1?`<article><h2>Spesa condivisa</h2><progress max="${items.length}" value="${count}"></progress>${count===items.length?'Tutto pronto! ♡':'Da prendere · '+(items.length-count)}
   <h3>Impasto e salamoia</h3>${base.map(row).join('')}<p>Acqua di casa · 560 g + 3 cucchiai per il sale e 60 g per la salamoia.</p>
   <h3>Per i gusti scelti</h3>${items.slice(base.length).map(row).join('')}</article>`:
-  phases.map(([title,steps],p)=>'<article><h2>'+title+'</h2>'+steps.map((s,i)=>row(['step_'+p+'_'+i,...s.split('|')])+(p===1&&i===2?'<aside>'+tips+'</aside>':'')).join('')+'</article>').join('')}`;
+  procedure(tips,row)}`;
  }
  async function load(){
   if(busy||!root.isConnected)return;

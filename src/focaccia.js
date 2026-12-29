@@ -70,7 +70,7 @@ function procedure(tips,row,data){
 }
 export function focaccia(root,db){
  const table='fabio_hub_focaccia';
- let data={},page=0,busy=false;
+ let data={},page=null,busy=false;
  const status=()=>root.querySelector('[role=status]');
  const row=([key,label,qty])=>'<label class="fr"><input type="checkbox" data-key="'+key+'" '+(data[key]?'checked':'')+'><span>'+label+'</span>'+(qty?'<b>'+qty+'</b>':'')+'</label>';
  function draw(){
@@ -101,13 +101,15 @@ export function focaccia(root,db){
   try{
    const {data:rows,error}=await db.from(table).select('item,value');
    if(error)throw error;
-   data=Object.fromEntries(rows.map(r=>[r.item,r.value]));draw();
+   data=Object.fromEntries(rows.map(r=>[r.item,r.value]));
+   page??=data.page??0;
+   draw();
   }catch{root.innerHTML='<p>Lista non disponibile. <button data-retry>Riprova</button></p>'}
   finally{busy=false}
  }
  root.onclick=e=>{
   if(e.target.hasAttribute('data-retry'))load();
-  if(e.target.dataset.page!==undefined&&!busy){page=Number(e.target.dataset.page);draw()}
+  if(e.target.dataset.page!==undefined&&!busy) save('page',Number(e.target.dataset.page));
  };
  root.onchange=async e=>{
   const el=e.target,item=el.dataset.key,value=el.type==='time'
@@ -118,6 +120,9 @@ export function focaccia(root,db){
    status().textContent='Inserisci un numero intero da '+el.min+' a 1440 minuti.';
    return;
   }
+  return save(item,value);
+ };
+ async function save(item,value){
   if(busy){draw();return}
   busy=true;
   root.querySelectorAll('input,select,button').forEach(x=>x.disabled=true);
@@ -125,7 +130,10 @@ export function focaccia(root,db){
   try{
    const {error}=await db.from(table).upsert({item,value}).select('item').single();
    if(error)throw error;
-   data[item]=value;draw();
+   data[item]=value;
+   if(item==='page') page=value;
+   draw();
+   status().textContent='Salvato su Supabase ✓';
    root.querySelector('[data-key="'+item+'"]')?.focus({preventScroll:true});
   }catch{draw();status().textContent='Modifica non salvata. Riprova.'}
   finally{busy=false}

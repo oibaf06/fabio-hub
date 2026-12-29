@@ -34,22 +34,31 @@ function clock(minutes){
  return [Math.floor(minutes/60)%24,minutes%60].map(n=>String(n).padStart(2,'0')).join(':');
 }
 function procedure(tips,row,data){
+ let morning;
  return phases.map(([title,steps],p)=>{
-  const begin=data['start_'+p]??unsetTime;
-  const input='<label class="start-time">Ora di inizio · '+(p?'mattina':'sera')+'<input type="time" data-key="start_'+p+'" value="'+(begin===unsetTime?'':clock(begin))+'"></label>';
+  const manual=data['start_'+p]??unsetTime;
+  const begin=manual===unsetTime && p ? morning??unsetTime : manual;
+  const input='<label class="start-time">Ora di inizio · '+(p?'mattina':'sera')+'<input type="time" data-key="start_'+p+'" value="'+(manual===unsetTime?'':clock(manual))+'"></label>';
   let elapsed=0;
   const rows=steps.map((step,i)=>{
    const [label,duration]=step.split('|');
    const hours=Math.floor(elapsed/60), minutes=elapsed%60;
    const time=[hours && hours+' h',minutes && minutes+' min'].filter(Boolean).join(' ') || '0 min';
    const total=begin+elapsed;
-   const at=begin===unsetTime?'':clock(total)+(total>=1440?' (giorno dopo)':'')+' · ';
+   const at=begin===unsetTime?'':clock(total)+(total>=1440?' (+'+Math.floor(total/1440)+' g)':'')+' · ';
    const start='<small>⏱ '+at+'+'+time+'</small><br>';
-   if(duration?.endsWith('di riposo')) elapsed+=parseInt(duration,10);
-   if(duration==='1 ora e 30 min') elapsed+=90;
-   return row(['step_'+p+'_'+i,start+label,duration])+(p===1&&i===2?'<aside>'+tips+'</aside>':'');
+   const id=p+'_'+i;
+   const fridge=id==='0_6', oven=id==='1_3';
+   const work=data['work_'+id]??0;
+   const wait=data['wait_'+id]??(p?[90,0,0,25][i]:[15,15,15,40,40,40,0][i]);
+   const field=(key,name,value)=>'<label>'+name+' (min)<input type="number" inputmode="numeric" min="0" max="1440" step="1" data-key="'+key+'_'+id+'" value="'+value+'"></label>';
+   const fields='<div class="minutes">'+field('work','Lavorazione',work)+field('wait',fridge?'In frigo':oven?'Cottura':'Attesa',wait)+'</div>';
+   elapsed+=work+wait;
+   if(fridge && wait && begin!==unsetTime) morning=(begin+elapsed)%1440;
+   const end=oven?'<p><strong>Fine cottura stimata · '+(begin===unsetTime?'+'+elapsed+' min':clock(begin+elapsed)+(begin+elapsed>=1440?' (giorno dopo)':''))+'</strong></p>':'';
+   return row(['step_'+id,start+label,duration?'Ricetta: '+duration:''])+fields+end+(p===1&&i===2?'<aside>'+tips+'</aside>':'');
   }).join('');
-  const note=p?'Si riparte da zero quando togli le teglie dal frigo.':'Tempo stimato a inizio passaggio. Conta solo i riposi, escluso il tempo di lavorazione.';
+  const note=p?'L’orario della mattina ha la precedenza sul calcolo del riposo in frigo.':'Ogni passaggio inizia dopo lavorazione e attesa. Lascia il frigo a 0 se imposti direttamente l’ora del mattino.';
   return '<article><h2>'+title+'</h2>'+input+'<p>'+note+'</p>'+rows+'</article>';
  }).join('');
 }
@@ -98,6 +107,11 @@ export function focaccia(root,db){
   const el=e.target,item=el.dataset.key,value=el.type==='time'
    ? (el.value ? el.valueAsNumber/60000 : unsetTime)
    : el.type==='checkbox'?Number(el.checked):Number(el.value);
+  if(el.type==='number' && (el.value==='' || !Number.isInteger(value) || value<0 || value>1440)){
+   draw();
+   status().textContent='Inserisci un numero intero da 0 a 1440 minuti.';
+   return;
+  }
   if(busy){draw();return}
   busy=true;
   root.querySelectorAll('input,select,button').forEach(x=>x.disabled=true);
